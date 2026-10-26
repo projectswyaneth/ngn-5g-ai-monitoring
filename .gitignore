@@ -1,0 +1,26 @@
+# data never goes to GitHub (use Google Drive)
+data/raw/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+*.pcap
+*.pcapng
+*.argus
+*.parquet
+*.zip
+*.7z
+# models and indexes (large, can be rebuilt)
+models/saved/
+assistant/chroma_db/
+# python / editors
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.env
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+# core data + ML
+numpy
+pandas
+pyarrow
+scikit-learn
+xgboost
+matplotlib
+seaborn
+joblib
+torch            # for autoencoder and LSTM (install the CUDA build on the RTX laptop if you want GPU)
+# assistant
+chromadb
+ollama
+pypdf
+# dashboard + edge
+streamlit
+flask
+requests
