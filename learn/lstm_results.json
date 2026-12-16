@@ -1,0 +1,14 @@
+{
+  "E2_no_calibration": {
+    "lstm_recall": 1.0,
+    "lstm_false_alarm": 0.653,
+    "baseline_recall": 0.066,
+    "baseline_false_alarm": 0.031
+  },
+  "E3_calibrated": {
+    "lstm_recall": 0.0,
+    "lstm_false_alarm": 0.04,
+    "baseline_recall": 0.0,
+    "baseline_false_alarm": 0.031
+  }
+}

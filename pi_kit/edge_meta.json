@@ -1,0 +1,54 @@
+{
+  "features": [
+    "Flow Duration",
+    "Tot Fwd Pkts",
+    "Tot Bwd Pkts",
+    "TotLen Fwd Pkts",
+    "TotLen Bwd Pkts",
+    "Fwd Pkts/s",
+    "Bwd Pkts/s",
+    "Flow Pkts/s",
+    "Flow Byts/s",
+    "Fwd Pkt Len Mean",
+    "Fwd Pkt Len Std",
+    "Bwd Pkt Len Mean",
+    "Bwd Pkt Len Std",
+    "Pkt Len Mean",
+    "Pkt Len Std",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Down/Up Ratio"
+  ],
+  "ae_threshold": 0.06064226218848517,
+  "window_seconds": 15,
+  "leave_one_out": {
+    "Establishment": {
+      "xgb_recall": 0.057,
+      "xgb_fa": 0.154,
+      "ae_recall": 0.634,
+      "ae_fa": 0.005,
+      "ae_auc": 0.815
+    },
+    "Deletion": {
+      "xgb_recall": 0.63,
+      "xgb_fa": 0.111,
+      "ae_recall": 0.001,
+      "ae_fa": 0.209,
+      "ae_auc": 0.447
+    },
+    "Modification-DROP": {
+      "xgb_recall": 0.902,
+      "xgb_fa": 0.016,
+      "ae_recall": 0.008,
+      "ae_fa": 0.008,
+      "ae_auc": 0.581
+    },
+    "Modification-DUPL": {
+      "xgb_recall": 0.914,
+      "xgb_fa": 0.014,
+      "ae_recall": 0.003,
+      "ae_fa": 0.082,
+      "ae_auc": 0.479
+    }
+  }
+}

@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5G Core Threat Monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#05070c;--panel:#0a0e16;--line:#ffffff20;--text:#eef2f6;--muted:#a1a9b7;--blue:#4fb9ff;--teal:#39e0c8;--red:#ff6a45;--mono:"IBM Plex Mono",ui-monospace,monospace;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px var(--sans)}button,input{font:inherit}button{cursor:pointer;background:#ffffff06;color:var(--text);border:1px solid var(--line);padding:9px 13px;border-radius:4px}button:hover,button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}a{color:var(--blue)}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.055em}h2{font-size:16px;letter-spacing:-.025em}.muted{color:var(--muted)}.mono,.eyebrow,.tag,.chip{font:11px var(--mono);font-variant-numeric:tabular-nums}.eyebrow,.tag{letter-spacing:.12em;text-transform:uppercase}.eyebrow{color:var(--blue)}.wrap{width:min(1500px,100%);margin:auto;padding:27px clamp(16px,3vw,52px)}.header,.control,.panel-header,.legend,.status,.chips,.chart-key{display:flex;align-items:center;gap:12px}.header,.panel-header{justify-content:space-between}.header{padding-bottom:20px;border-bottom:1px solid var(--line)}.brand{display:flex;gap:14px;align-items:center}.mark{width:13px;height:13px;flex:none;transform:rotate(45deg);border:2px solid var(--blue);position:relative}.mark:after{content:"";position:absolute;inset:2px;background:var(--blue)}.brand .mono{margin-top:6px}.status{justify-content:flex-end;flex-wrap:wrap}.chip,.tag{padding:5px 8px;border:1px solid var(--line);border-radius:3px}.status .firing{color:var(--red);border-color:#ff6a4560}.firing::before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:7px;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.35}}
+.control{padding:15px 0;flex-wrap:wrap}.control button,.speed button{font-family:var(--mono);font-size:12px}.primary{border-color:#4fb9ff70;background:#4fb9ff15;color:var(--blue);min-width:82px}.speed{display:flex}.speed button{border-radius:0;margin-right:-1px}.speed button:first-child{border-radius:4px 0 0 4px}.speed button:last-child{border-radius:0 4px 4px 0}.control label{flex:1;display:flex;align-items:center;gap:9px;min-width:160px}.control input{width:100%;accent-color:var(--blue)}.control output{white-space:nowrap}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(310px,1fr);gap:14px;align-items:start}.column{min-width:0;display:grid;gap:14px}.panel{background:var(--panel);border:1px solid var(--line);min-width:0;border-radius:5px;overflow:hidden}.panel-header{padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}.panel-header .eyebrow{margin-bottom:5px}.viewport{position:relative;height:clamp(360px,38vw,525px);background:#050810;overflow:hidden}.scene.canvas-intro .viewport{position:fixed;inset:0;height:100dvh;z-index:5}.intro-overlay{display:none}.canvas-intro .intro-overlay{display:block}.intro-title{position:absolute;top:12%;left:0;right:0;text-align:center;pointer-events:none;padding:0 20px}.intro-title h2{font-weight:300;font-size:clamp(34px,7vw,96px);line-height:1.02;letter-spacing:-.075em;margin:10px 0 18px}.intro-title h2 strong{font-weight:750}.intro-title p{color:#bdc7d4}.intro-caption{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);text-align:center;background:#070a11;border:1px solid #4fb9ff70;border-radius:24px;padding:13px 18px;width:max-content;max-width:92%;color:var(--blue);pointer-events:none}.intro-caption.hot{border-color:#ff6a4580;color:var(--red)}.skip{position:absolute;top:22px;right:22px;background:#090d16}.flash{pointer-events:none;position:fixed;inset:0;background:white;opacity:0;z-index:20}.flash.fire{animation:flash .45s ease-out}@keyframes flash{0%{opacity:.8}100%{opacity:0}}.hud{position:absolute;top:15px;left:15px;display:grid;gap:7px;pointer-events:none;color:var(--muted)}.hud b{color:var(--blue);font-weight:500}.canvas-intro .hud{display:none}canvas{width:100%;height:100%;display:block}#topology{touch-action:pan-y;cursor:grab}#topology:active{cursor:grabbing}.legend{flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);color:var(--muted);justify-content:space-between}.legend span,.chart-key span{display:inline-flex;align-items:center;gap:6px}.swatch{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--swatch)}
+.telemetry{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.metric{min-width:0;padding:13px 10px 9px;border-right:1px solid var(--line)}.metric:last-child{border-right:0}.metric .tag{font-size:9px;border:0;padding:0;color:var(--muted)}.metric .value{font:clamp(14px,2vw,24px) var(--mono);margin:8px 0 5px;letter-spacing:-.05em}.metric small{height:15px;display:block;color:var(--muted);font:9px var(--mono)}.meter{height:2px;margin-top:10px;background:#ffffff14}.meter b{height:100%;display:block;background:var(--tone,var(--blue));width:0}.chart-wrap{height:235px;padding:5px 7px 0}.chart-key{color:var(--muted);padding:0 16px 13px;flex-wrap:wrap}.feed{max-height:334px;min-height:94px;overflow:auto;scrollbar-color:#ffffff30 transparent}.alert{width:100%;display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:6px 8px;text-align:left;border:0;border-bottom:1px solid var(--line);border-left:2px solid var(--tone);border-radius:0;padding:11px 12px}.alert[aria-pressed=true]{background:#4fb9ff13;border-left-color:var(--tone)}.alert .tag{font-size:9px;border:none;padding:0;color:var(--tone);grid-column:2}.alert .alert-title{grid-row:2;grid-column:2 / 4;font-size:13px}.alert time{color:var(--muted)}.alert .score{color:var(--text)}.brief,.result-note{padding:15px 16px}.brief p,.result-note{color:var(--muted);line-height:1.6}.brief p+p{margin-top:8px}.brief h3{font-size:16px;margin-bottom:10px}.chips{flex-wrap:wrap;margin:13px 0}.response{border-left:2px solid var(--blue);background:#4fb9ff0b;padding:11px 12px}.response p{margin-top:5px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}th{color:var(--muted);font:10px var(--mono);text-transform:uppercase}td:not(:first-child){font:12px var(--mono)}.results{margin-top:14px}footer{padding:19px 0;color:var(--muted);font-size:12px;line-height:1.65}.error{color:var(--red);padding:10px 0}.empty{padding:16px;color:var(--muted)}.intro-running{overflow:hidden}.intro-running .chrome{visibility:hidden}.intro-running .scene{border-color:transparent}.assembled .chrome{animation:appear .45s both;animation-delay:var(--delay,0s)}@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:940px){.grid{grid-template-columns:minmax(0,1fr)}.viewport{height:clamp(330px,58vw,490px)}}@media(max-width:520px){.header{align-items:flex-start;gap:8px;flex-direction:column}.status{justify-content:flex-start}.control{gap:7px}.control button{padding:8px}.control label{flex-basis:65%}.viewport{height:335px}.metric{padding-inline:5px}.legend{gap:7px;padding-inline:10px}.chart-key{gap:7px}.panel-header{padding-inline:12px}}@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;scroll-behavior:auto!important}}
+
+.cinematic{position:absolute;inset:0;display:none;overflow:hidden;pointer-events:none;background:#05070c}
+.canvas-intro .cinematic{display:block}.cinematic video{display:block;width:100%;height:100%;object-fit:cover}
+.cinematic:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#04070df5,transparent 43%),linear-gradient(180deg,#04070d95,transparent 23%)}
+.intro-overlay{position:absolute;inset:0;pointer-events:none}.intro-overlay button{pointer-events:auto}
+.intro-title{left:clamp(25px,6vw,112px);top:auto;right:22px;bottom:19%;padding:0;text-align:left}
+.intro-title h2{font-size:clamp(38px,6.3vw,104px);text-shadow:0 3px 30px #0009}.intro-title strong{white-space:normal}
+.intro-caption{bottom:12%;left:clamp(25px,6vw,112px);transform:none;text-align:left;border-radius:3px;max-width:calc(100% - 50px)}
+.intro-meta{position:absolute;left:clamp(25px,6vw,112px);top:35px;color:#d8e4ef;text-shadow:0 1px 7px #000;letter-spacing:.13em}
+.intro-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:#ffffff18}.intro-progress b{display:block;height:100%;width:0;background:var(--blue)}.intro-progress.hot b{background:var(--red)}
+.skip{background:#060913c9}.skip:focus:not(:focus-visible){outline:none}
+@media(max-width:700px){.cinematic video{object-fit:contain}.intro-title{bottom:22%}.intro-title h2{font-size:clamp(38px,9vw,66px)}.intro-meta{font-size:9px;top:35px}.intro-caption{bottom:14%;font-size:10px}}
+
+.map-switch{display:flex;gap:4px}.map-switch button{padding:6px 9px;font:10px var(--mono)}
+.scene.city-mode #topology{cursor:default}.scene.city-mode #topology.hotspot{cursor:pointer}
+.city-caption{position:absolute;right:14px;bottom:15px;max-width:75%;padding:7px 9px;background:#060b13e8;border:1px solid #ffffff2c;color:#dce9f7;pointer-events:none}
+.intro-overlay{z-index:1}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="header chrome"><div class="brand"><span class="mark" aria-hidden="true"></span><div><h1>5G Core Threat Monitor</h1><p class="mono muted">OPEN5GS / PFCP CAPTURE REPLAY</p></div></div><div class="status"><span class="chip" id="clock">--:--:--</span><span class="chip" id="status">Loading capture</span></div></header>
+<div class="control chrome" style="--delay:.08s" aria-label="Capture playback controls">
+<button class="primary" id="play" disabled>Start</button><button id="reset" disabled>Reset</button>
+<div class="speed" aria-label="Replay speed"><button data-speed="60" aria-pressed="false">60×</button><button data-speed="180" aria-pressed="true">180×</button><button data-speed="600" aria-pressed="false">600×</button></div>
+<label><span class="mono muted">Timeline</span><input id="scrub" type="range" min="0" max="1" value="0" step="1" disabled></label><output id="elapsed" for="scrub" class="mono muted">00:00:00</output><button id="replay">Replay intro</button>
+</div>
+<p class="error" id="error" role="status" hidden></p>
+<div class="grid">
+<div class="column">
+<section class="panel scene" id="scene">
+<div class="panel-header chrome" style="--delay:.16s"><div><p class="eyebrow">Network topology</p><h2>5G core · User and control planes</h2></div><div class="map-switch" aria-label="Network view"><button id="cityMode" aria-pressed="true">City map</button><button id="coreMode" aria-pressed="false">Core diagram</button></div></div>
+<div class="viewport" id="viewport">
+<canvas id="topology" tabindex="0" aria-label="5G city map. Use left and right arrow keys to inspect nodes. Projected 5G topology. UE to gNB to UPF to DN. gNB to AMF to SMF to UPF. The rogue SMF is illustrated on a separate path to the UPF."></canvas>
+<div class="cinematic" id="cinematic"><video id="introVideo" muted playsinline preload="none" aria-hidden="true"></video></div>
+<div class="hud mono"><span>WATCHED INTERFACE</span><b>N4 / PFCP</b><span id="session">Loading capture</span></div><div class="city-caption mono" id="cityCaption" aria-live="polite" hidden></div>
+<div class="intro-overlay"><span class="intro-meta mono">OPEN5GS / INCIDENT RECONSTRUCTION</span><div class="intro-progress" id="introProgress"><b></b></div><div class="intro-title" id="introTitle"><span class="eyebrow">5G CORE / N4 INTERFACE</span><h2>5G Core <strong>Threat Monitor</strong></h2><p class="mono">OPEN5GS TESTBED · RECORDED INCIDENT</p></div><div class="intro-caption mono" id="caption"></div><button id="skip" class="skip">Skip intro</button></div>
+</div>
+<div class="legend chrome mono" style="--delay:.24s"><span><i class="swatch" style="--swatch:var(--teal)"></i>User plane</span><span><i class="swatch" style="--swatch:var(--blue)"></i>Control plane</span><span><i class="swatch" style="--swatch:var(--red)"></i>Attack</span><span id="mapHint">Select a node</span></div>
+</section>
+<section class="panel telemetry chrome" style="--delay:.32s" aria-label="Capture telemetry" id="telemetry"></section>
+<section class="panel chrome" style="--delay:.40s"><div class="panel-header"><div><p class="eyebrow">Packet telemetry</p><h2>Traffic rate and detections</h2></div><span class="mono muted">PKT/S · LOG SCALE</span></div><div class="chart-wrap"><canvas id="chart" aria-label="Forward and backward packet rate on a logarithmic scale, with per-minute detector marks and current replay position"></canvas></div><div class="chart-key mono"><span><i class="swatch" style="--swatch:var(--teal)"></i>Forward</span><span><i class="swatch" style="--swatch:#b4bcc9"></i>Backward</span><span><i class="swatch" style="--swatch:var(--red)"></i>XGBoost</span><span><i class="swatch" style="--swatch:var(--blue)"></i>Autoencoder</span><span><i class="swatch" style="--swatch:#687486"></i>Attack without alert</span></div></section>
+</div>
+<aside class="column">
+<section class="panel chrome" style="--delay:.48s"><div class="panel-header"><div><p class="eyebrow">Detection feed</p><h2>Alerts</h2></div><span class="mono muted" id="feedCount">—</span></div><div class="panel-header mono muted" id="detectorTotals"></div><div class="feed" id="feed"></div></section>
+<section class="panel chrome" style="--delay:.56s"><div class="panel-header"><div><p class="eyebrow">Alert briefing</p><h2>Incident details</h2></div></div><div id="brief" class="brief"></div></section>
+</aside>
+</div>
+<section class="panel results chrome" style="--delay:.64s"><div class="panel-header"><div><p class="eyebrow">Evaluation</p><h2>Model performance on unseen attacks</h2></div></div><div class="tablewrap" tabindex="0" aria-label="Scrollable model performance table"><table><thead><tr><th scope="col">Unseen attack</th><th scope="col">XGB recall</th><th scope="col">XGB false alarm</th><th scope="col">AE recall</th><th scope="col">AE false alarm</th><th scope="col">AE AUC</th></tr></thead><tbody>
+<tr><th scope="row">Establishment DoS</th><td>0.048</td><td>0.165</td><td>0.582</td><td>0.006</td><td>0.786</td></tr>
+<tr><th scope="row">Deletion DoS</th><td>0.549</td><td>0.122</td><td>0.002</td><td>0.053</td><td>0.430</td></tr>
+<tr><th scope="row">Modification DROP</th><td>0.968</td><td>0.002</td><td>0.028</td><td>0.010</td><td>0.648</td></tr>
+<tr><th scope="row">Modification DUPL</th><td>0.984</td><td>0.001</td><td>0.015</td><td>0.073</td><td>0.631</td></tr></tbody></table></div><p class="result-note">XGBoost had higher recall for deletion and both modification attacks. The autoencoder had higher recall for establishment DoS and a lower false-alarm rate on that attack. Recall measures how many attacks a model caught. The false-alarm rate measures how often it flagged normal traffic.</p></section>
+<footer class="chrome">5GC PFCP Intrusion Detection Dataset · K3Y Ltd / SANCUS · <a href="https://doi.org/10.5281/zenodo.7888347">Zenodo record 7888347</a> · CC BY 4.0. Capture from an Open5GS + UERANSIM testbed.<br>The models were trained on three other captures. All detections in this replay come from traffic held out during training.</footer>
+</main>
+<div class="flash" id="flash"></div>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const canvas = byId('topology'), chart = byId('chart');
+const ctx = canvas.getContext('2d'), chartCtx = chart.getContext('2d');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const teal = '#39e0c8', blue = '#4fb9ff', red = '#ff6a45';
+const clamp = (x, low = 0, high = 1) => Math.max(low, Math.min(high, x));
+const lerp = (a,b,t) => a+(b-a)*t;
+const ease = x => { const t=clamp(x); return t*t*(3-2*t); };
+const tau = Math.PI*2;
+const nodes = {
+  UE:{x:-380,z:150,role:'User equipment',color:teal,wake:1.9,hit:12.5},
+  gNB:{x:-215,z:150,role:'Radio access',color:teal,wake:2.4,hit:10.9},
+  AMF:{x:-160,z:-150,role:'Access management',color:blue,wake:2.9,hit:11.9},
+  SMF:{x:60,z:-150,role:'Session management',color:blue,wake:3.4,hit:10.2},
+  UPF:{x:60,z:150,role:'User plane function',color:teal,wake:3.9,hit:9.6},
+  DN:{x:350,z:150,role:'Data network',color:teal,wake:4.4,hit:11.4},
+  MSMF:{x:-90,z:318,role:'Rogue SMF',color:red,wake:6.6,hit:6.6}
+};
+const links = [
+  ['UE','gNB','Uu',teal],['gNB','UPF','N3',teal],['UPF','DN','N6',teal],
+  ['gNB','AMF','N2',blue],['AMF','SMF','N11',blue],['SMF','UPF','N4',blue],
+  ['MSMF','UPF','Spoofed N4',red]
+];
+const metrics = [
+  ['Forward rate','pkt/s',teal],['Backward rate','pkt/s',teal],['XGBoost score','probability',blue],
+  ['Anomaly score','× threshold',blue],['Flows seen','flows',blue]
+];
+const metricRefs = metrics.map(([label,unit,tone]) => {
+  const element = document.createElement('div');
+  element.className='metric'; element.style.setProperty('--tone',tone);
+  element.innerHTML='<div class="tag">'+label+'</div><div class="value">—</div><small>'+unit+'</small><div class="meter"><b></b></div>';
+  byId('telemetry').append(element);
+  return [element.querySelector('.value'),element.querySelector('.meter b')];
+});
+let capture, minutes, prefix, detections, rateCeiling=750, origin=0, time=0, speed=180, playing=false;
+let selected=-1, feedSize=-1, current=null, attack=false, signature='', dragYaw=0, pointer=null;
+let introStart=null, lastFrame=0, compactTransition=null, needsPaint=true, videoReady=false;
+const introVideo=byId('introVideo'), cinematic=byId('cinematic'), introProgress=byId('introProgress');
+const sceneDuration=13.54;
+const cityImage=new Image();
+cityImage.src='./city-monitor-night.webp';
+const cityAnchors={"UE": [0.31423, 0.2157], "gNB": [0.24289, 0.56778], "AMF": [0.47183, 0.29545], "SMF": [0.67025, 0.27631], "UPF": [0.58386, 0.5989], "DN": [0.81457, 0.60995], "MSMF": [0.39132, 0.8918]};
+let mapMode='city', citySelection='', cityTargets=[];
+cityImage.onload=()=>{needsPaint=true;};
+function setMapMode(mode){
+  mapMode=mode;citySelection='';needsPaint=true;
+  byId('scene').classList.toggle('city-mode',mode==='city');
+  byId('cityMode').setAttribute('aria-pressed',String(mode==='city'));
+  byId('coreMode').setAttribute('aria-pressed',String(mode==='core'));
+  byId('cityCaption').hidden=true;
+  byId('mapHint').textContent=mode==='city'?'Select a node':'Drag to rotate';
+}
+byId('cityMode').onclick=()=>setMapMode('city');
+byId('coreMode').onclick=()=>setMapMode('core');
+setMapMode('city');
+function drawCity(w,h,now,showIncident){
+  const contain=w<700;
+  const magnification=(contain?Math.min:Math.max)(w/cityImage.naturalWidth,h/cityImage.naturalHeight);
+  const cw=cityImage.naturalWidth*magnification,ch=cityImage.naturalHeight*magnification;
+  const left=(w-cw)/2,top=(h-ch)/2;
+  ctx.fillStyle='#05070c';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(cityImage,left,top,cw,ch);
+  const sites=Object.fromEntries(Object.entries(cityAnchors).map(([name,[x,y]])=>[name,{x:left+x*cw,y:top+y*ch}]));
+  cityTargets=Object.entries(sites).filter(([name])=>name!=='MSMF'||showIncident);
+  for(const [index,[from,to,label,base]] of links.entries()){
+    if(from==='MSMF'&&!showIncident)continue;
+    const a=sites[from],b=sites[to], hot=showIncident && (from==='MSMF'||label==='N4');
+    const tone=hot?red:base;
+    const point=t=>({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)-Math.sin(t*Math.PI)*ch*.031});
+    const path=Array.from({length:19},(_,i)=>point(i/18));
+    stroke(path,tone+'30',5);
+    if(from==='MSMF')ctx.setLineDash([5,4]);
+    stroke(path,tone+'b0',1.4);ctx.setLineDash([]);
+    if(!motion.matches){
+      for(const phase of [0,.45]){
+        const p=point((now/1900+phase+index*.14)%1);
+        glow(p.x,p.y,7,tone,'af');
+        ctx.fillStyle='#ecf5ff';ctx.beginPath();ctx.arc(p.x,p.y,1.35,0,tau);ctx.fill();
+      }
+    }
+  }
+  for(const [name,p] of cityTargets){
+    const tone=showIncident && (name==='UPF'||name==='MSMF')?red:nodes[name].color;
+    glow(p.x,p.y,28,tone,'80',.77);
+    const selected=citySelection===name;
+    if(showIncident&&name==='UPF'&&!motion.matches){
+      const phase=(now/1500)%1;
+      ctx.globalAlpha=1-phase;ctx.strokeStyle=red;ctx.beginPath();
+      ctx.ellipse(p.x,p.y,8+30*phase,5+17*phase,0,0,tau);ctx.stroke();ctx.globalAlpha=1;
+    }
+    ctx.strokeStyle=tone;ctx.lineWidth=selected?2:1.2;ctx.beginPath();ctx.arc(p.x,p.y,selected?8:5,0,tau);ctx.stroke();
+    ctx.fillStyle='#eff8ff';ctx.beginPath();ctx.arc(p.x,p.y,1.65,0,tau);ctx.fill();
+    ctx.font='600 10px monospace';ctx.textAlign='left';
+    const width=ctx.measureText(name).width+10;
+    const x=Math.min(p.x+9,w-width-3), y=p.y-19;
+    ctx.fillStyle='#070c16dd';ctx.fillRect(x,y,width,15);ctx.fillStyle=tone;ctx.fillText(name,x+5,y+10);
+  }
+}
+function cityHit(e){
+  const r=canvas.getBoundingClientRect();
+  return cityTargets.find(([,p])=>Math.hypot(e.clientX-r.left-p.x,e.clientY-r.top-p.y)<20)?.[0];
+}
+function introTime(now){
+  const elapsed=(now-introStart)/1000;
+  return videoReady && elapsed<18 ? introVideo.currentTime : elapsed;
+}
+function updateIntroOverlay(sec){
+  const title=byId('introTitle'), caption=byId('caption');
+  title.style.opacity=ease((sec-.35)/.75)*(1-ease((sec-3.45)/.85));
+  caption.style.opacity=ease((sec-4.1)/.55)*(1-ease((sec-13.1)/.55));
+  caption.classList.toggle('hot',sec>=6.6);
+  introProgress.classList.toggle('hot',sec>=6.6);
+  introProgress.firstElementChild.style.width=clamp(sec/sceneDuration)*100+'%';
+  let message='5G coverage online / N4 association established';
+  if(sec>=6.6)message='Unregistered SMF observed on N4';
+  if(sec>=9.42)message='First alert / UPF affected';
+  if(sec>=10.05)message='Second alert / Adjacent site affected';
+  if(sec>=10.8)message='Multiple alerts / Incident spreading';
+  if(caption.textContent!==message)caption.textContent=message;
+  cinematic.style.opacity=videoReady?String(ease(sec/.35)*(1-ease((sec-13.03)/.51))):'0';
+}
+
+function stateAt(second){
+  let low=0, high=capture.alerts.length;
+  while(low<high){const mid=(low+high)>>1;if(capture.alerts[mid].t<=second)low=mid+1;else high=mid;}
+  return low;
+}
+function formatClock(second){
+  const clock = Math.floor(second)%86400;
+  return [Math.floor(clock/3600),Math.floor(clock/60)%60,clock%60].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function formatScore(a){return a.det==='supervised' ? (a.conf*100).toFixed(1)+'%' : a.conf.toFixed(2)+'×';}
+function detector(a){return a.det==='supervised'?'XGBoost':'Autoencoder';}
+function html(text){return String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+function showBrief(){
+  const a=capture?.alerts[selected], panel=byId('brief');
+  if(!a){panel.innerHTML='<p>Select an alert to review its detector evidence and ground truth.</p>';return;}
+  const falsePositive=a.truth==='normal';
+  const explanation=falsePositive
+    ? 'The detector raised an alert on a flow that the dataset labels as normal. The capture therefore records this detection as a false positive.'
+    : 'The capture labels this flow as part of a PFCP Session Deletion flood on N4, the control link between the SMF and UPF. Unexpected session deletion can interrupt a user’s data connection.';
+  const evidence=a.det==='supervised'
+    ? 'XGBoost assigns a probability to the flow based on its traffic features.'
+    : 'The autoencoder measures how unusual the flow looks. A reconstruction error above 1× the learned threshold triggers an alert.';
+  const response=falsePositive
+    ? 'Review neighbouring flows and corroborate the signal before taking action on an N4 peer.'
+    : 'Verify the N4 peer against the approved SMF inventory. Correlate PFCP activity with UPF session and availability logs, then follow the incident response playbook.';
+  panel.innerHTML='<h3>'+html(a.kind)+'</h3><p>'+explanation+'</p><p>'+evidence+'</p><div class="chips">'+
+    [a.clock,'N4 / PFCP',detector(a),formatScore(a),falsePositive?'Normal · false positive':'Ground truth · attack'].map(x=>'<span class="chip">'+html(x)+'</span>').join('')+
+    '</div><div class="response"><span class="eyebrow">Recommended response</span><p>'+response+'</p></div>';
+}
+function showAlerts(count, resetSelection=false){
+  const feed=byId('feed');
+  if(selected>=count || selected<0 || resetSelection)selected=count-1;
+  if(feedSize!==count){
+    const scroll=feed.scrollTop, previousHeight=feed.scrollHeight;
+    feed.innerHTML=capture.alerts.slice(0,count).reverse().map((a,i)=>{
+      const index=count-i-1, falsePositive=a.truth==='normal';
+      const tone=falsePositive?'#a1a9b7':a.det==='supervised'?red:blue;
+      return '<button class="alert" type="button" data-index="'+index+'" aria-pressed="'+(selected===index)+'" style="--tone:'+tone+'"><time class="mono">'+html(a.clock)+'</time><span class="tag">'+detector(a)+(falsePositive?' · false positive':'')+'</span><span class="score mono">'+formatScore(a)+'</span><span class="alert-title">'+html(a.kind)+'</span></button>';
+    }).join('')||'<p class="empty">No alerts at this point in the capture.</p>';
+    if(scroll>0 && !resetSelection)feed.scrollTop=Math.max(0,scroll+feed.scrollHeight-previousHeight);
+    feedSize=count;
+  }
+  for(const row of feed.children){if(row.dataset.index)row.setAttribute('aria-pressed',String(Number(row.dataset.index)===selected));}
+  byId('feedCount').textContent=count+' / '+capture.alerts.length;
+  showBrief();
+}
+function sync(force=false){
+  if(!capture)return;
+  const second=Math.floor(time), minute=Math.floor(second/60), count=stateAt(second);
+  const nextSignature=[second,playing].join(':');
+  if(signature===nextSignature && !force)return;
+  signature=nextSignature;
+  current=minutes.get(minute)??null; attack=Boolean(current?.atk);
+  const firing=count>0 && capture.alerts[count-1].t>=minute*60;
+  byId('status').classList.toggle('firing',firing && playing);
+  byId('status').textContent=firing?'Detector alert':playing?'Replay running':'Replay paused';
+  byId('session').textContent=attack?'Attack traffic in capture':current?'No labelled attack':'No samples in this minute';
+  byId('clock').textContent=formatClock(origin+second);
+  byId('elapsed').textContent=formatClock(second)+' / '+formatClock(capture.dur);
+  byId('scrub').value=second;
+  byId('play').textContent=playing?'Pause':'Start';
+  const flows=prefix[minute]??0;
+  const values=current?[current.fwd.toFixed(2),current.bwd.toFixed(2),current.sup.toFixed(3),current.ano.toFixed(2),flows]:['—','—','—','—',flows];
+  const progress=current?[Math.log1p(current.fwd)/Math.log1p(rateCeiling),Math.log1p(current.bwd)/Math.log1p(rateCeiling),current.sup,current.ano/3,flows/capture.total_flows]:[0,0,0,0,flows/capture.total_flows];
+  metricRefs.forEach(([value,bar],i)=>{value.textContent=values[i];bar.style.width=clamp(progress[i])*100+'%';});
+  if(count!==feedSize || force)showAlerts(count,force);
+  drawChart();
+}
+function size(el,context){
+  const width=el.clientWidth,height=el.clientHeight,dpr=Math.min(devicePixelRatio||1,2);
+  const pixelsX=Math.round(width*dpr),pixelsY=Math.round(height*dpr);
+  if(el.width!==pixelsX || el.height!==pixelsY){el.width=pixelsX;el.height=pixelsY;}
+  context.setTransform(dpr,0,0,dpr,0,0);
+  return [width,height];
+}
+let chartLayer=document.createElement('canvas'), chartLayerKey='';
+function drawChart(){
+  if(!capture)return;
+  const [w,h]=size(chart,chartCtx);
+  if(w<70 || h<75)return;
+  const left=40,right=w-13,top=12,bottom=h-54,stripY=h-46;
+  const maxMinute=capture.dur/60, x=m=>left+m/maxMinute*(right-left);
+  // Reserve a baseline for zero. Positive values use a true logarithmic scale.
+  const floor=.1, ceiling=rateCeiling;
+  const y=value=>value<=0?bottom:bottom-7-clamp(Math.log(Math.max(floor,value)/floor)/Math.log(ceiling/floor))*(bottom-top-7);
+  const key=w+':'+h+':'+chart.width;
+  if(chartLayerKey!==key){
+    chartLayerKey=key;chartLayer.width=chart.width;chartLayer.height=chart.height;
+    const c=chartLayer.getContext('2d');
+    c.setTransform(chart.width/w,0,0,chart.height/h,0,0);
+    c.font='10px monospace';c.textBaseline='middle';c.fillStyle='#a1a9b7';
+    const ticks=[0,1,10,100,700];
+    if(ceiling>1000)ticks.push(ceiling);
+    for(const tick of ticks){
+      const py=y(tick);c.strokeStyle='#ffffff18';c.beginPath();c.moveTo(left,py);c.lineTo(right,py);c.stroke();
+      c.textAlign='right';c.fillText(tick,left-7,py);
+    }
+    for(const [keyName,color,fill] of [['fwd',teal,true],['bwd','#b4bcc9',false]]){
+      let batch=[];
+      const flush=()=>{
+        if(!batch.length)return;
+        c.beginPath();batch.forEach((s,i)=>i?c.lineTo(x(s.t),y(s[keyName])):c.moveTo(x(s.t),y(s[keyName])));
+        if(fill){
+          c.save();c.lineTo(x(batch.at(-1).t),bottom);c.lineTo(x(batch[0].t),bottom);c.closePath();
+          const g=c.createLinearGradient(0,top,0,bottom);g.addColorStop(0,'#39e0c84a');g.addColorStop(1,'#39e0c804');c.fillStyle=g;c.fill();c.restore();
+          c.beginPath();batch.forEach((s,i)=>i?c.lineTo(x(s.t),y(s[keyName])):c.moveTo(x(s.t),y(s[keyName])));
+        }
+        c.strokeStyle=color;c.lineWidth=fill?1.35:1;c.stroke();batch=[];
+      };
+      for(const sample of capture.series){if(batch.length && sample.t!==batch.at(-1).t+1)flush();batch.push(sample);}
+      flush();
+    }
+    const barW=Math.max(.7,(right-left)/maxMinute*.75);
+    for(let i=0;i<=Math.floor(maxMinute);i++){
+      const det=detections.get(i), sample=minutes.get(i);
+      if(det?.has('supervised')){c.fillStyle=red;c.fillRect(x(i),stripY+2,barW,11);}
+      if(det?.has('anomaly')){c.fillStyle=blue;c.fillRect(x(i),stripY+14,barW,10);}
+      if(!det && sample?.atk){c.fillStyle='#687486';c.fillRect(x(i),stripY+20,barW,4);}
+    }
+    c.fillStyle='#a1a9b7';
+    for(const m of [0,60,120,180,240]){
+      c.textAlign=m===0?'left':'center';c.fillText(m/60+'h',x(m),h-10);
+    }
+  }
+  chartCtx.clearRect(0,0,w,h);chartCtx.drawImage(chartLayer,0,0,w,h);
+  const position=x(time/60);
+  chartCtx.strokeStyle='#eef2f6a0';chartCtx.lineWidth=1;chartCtx.setLineDash([4,4]);chartCtx.beginPath();
+  chartCtx.moveTo(position,top);chartCtx.lineTo(position,stripY+25);chartCtx.stroke();chartCtx.setLineDash([]);
+}
+function shade(from,to,t){
+  if(t<=0)return from;if(t>=1)return to;
+  const channels=[1,3,5].map(i=>Math.round(lerp(parseInt(from.slice(i,i+2),16),parseInt(to.slice(i,i+2),16),t)));
+  return '#'+channels.map(n=>n.toString(16).padStart(2,'0')).join('');
+}
+function glow(x,y,r,color,strength,squash=1){
+  if(r<=0)return;
+  ctx.save();ctx.translate(x,y);ctx.scale(1,squash);
+  const g=ctx.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,color+strength);g.addColorStop(.4,color+'18');g.addColorStop(1,color+'00');
+  ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);ctx.restore();
+}
+function polygon(points,fill,stroke){
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+}
+function stroke(points,color,width=1){
+  ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function renderNetwork(now){
+  const [w,h]=size(canvas,ctx);
+  if(!w || !h)return;
+  const inIntro=introStart!==null, sec=inIntro?introTime(now):99;
+  if(cityImage.naturalWidth && ((!inIntro&&mapMode==='city')||(inIntro&&videoReady&&sec>=13.03))){
+    drawCity(w,h,now,inIntro||attack);return;
+  }
+  const camera=ease((sec-1.4)/5.6);
+  const moving=!motion.matches;
+  const yaw=lerp(-1.22,-.38,camera)+dragYaw+(moving?Math.sin(now/4700)*.075*camera:0);
+  const tilt=lerp(.10,.78,camera), zoom=lerp(1.62,1.12,camera);
+  const transition=compactTransition?ease((now-compactTransition.start)/580):1;
+  const scale=Math.min(w,900)/900*zoom*(w<520?.78:inIntro?.92:.85);
+  const center=inIntro?lerp(.49,.54,camera):lerp(.51,.54,transition);
+  const sin=Math.sin(yaw), cos=Math.cos(yaw), flatten=Math.cos(tilt);
+  function project(x,y,z){
+    const depth=x*sin+z*cos;
+    return {x:w/2+(x*cos-z*sin)*scale,y:h*center+(depth*flatten-y)*scale*.8,depth};
+  }
+  function ring(node,r,y=0){
+    return Array.from({length:25},(_,i)=>{
+      const a=i/24*tau;return project(node.x+Math.cos(a)*r,y,node.z+Math.sin(a)*r);
+    });
+  }
+  const active=inIntro?sec>=9.6:attack, rogue=inIntro?ease((sec-6.6)/2.3):Number(attack);
+  const gridAlpha=inIntro?ease((sec-.5)/2.4):1;
+  const vignette=ctx.createRadialGradient(w*.52,h*.51,0,w*.52,h*.51,Math.max(w,h)*.66);
+  vignette.addColorStop(0,'#101b28');vignette.addColorStop(.7,'#070b13');vignette.addColorStop(1,'#04060b');
+  ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+  ctx.globalAlpha=gridAlpha;
+  for(let i=-540;i<=540;i+=30){
+    for(const axis of [0,1]){
+      const a=axis?project(-570,0,i):project(i,0,-570), b=axis?project(570,0,i):project(i,0,570);
+      const gradient=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+      const alpha=Math.max(0,1-Math.abs(i)/580)*.16;
+      gradient.addColorStop(0,'#50647900');gradient.addColorStop(.5,'rgba(107,137,168,'+alpha+')');gradient.addColorStop(1,'#50647900');
+      stroke([a,b],gradient);
+    }
+  }
+  ctx.globalAlpha=1;
+  const visibility=n=>n===nodes.MSMF?rogue:inIntro?ease((sec-n.wake)/.6):1;
+  const affected=n=>inIntro?ease((sec-n.hit)/.45):n===nodes.UPF&&active?1:0;
+  const particleCount=1+Math.round(clamp(Math.log1p(current?.fwd??20)/Math.log(706))*11);
+  const endTitles=[];
+  for(const [index,[from,to,label,tone]] of links.entries()){
+    const a=nodes[from], b=nodes[to], isRogue=from==='MSMF';
+    const opacity=Math.min(visibility(a),visibility(b));
+    if(opacity<=0)continue;
+    const impact=inIntro?(affected(a)+affected(b))/2:isRogue?1:from==='SMF'&&active?.38:0;
+    const color=shade(tone,red,impact);
+    const reach=isRogue&&inIntro?ease((sec-6.8)/2.8):1;
+    const point=t=>project(lerp(a.x,b.x,t),Math.sin(t*Math.PI)*9,lerp(a.z,b.z,t));
+    const path=Array.from({length:17},(_,i)=>point(reach*i/16));
+    ctx.globalAlpha=opacity;
+    if(isRogue){ctx.setLineDash([6,5]);ctx.lineDashOffset=moving?-now/43:0;}
+    stroke(path,color+'20',5);stroke(path,color+'a0',isRogue?1.6:1.15);
+    ctx.setLineDash([]);
+    if(moving){
+      ctx.globalCompositeOperation='lighter';
+      for(let i=0;i<particleCount;i++){
+        const t=(now/(isRogue?760:1950)+i/particleCount+index*.19)%1;
+        if(t>reach || t<.07 || t>.94)continue;
+        const p=point(t);
+        glow(p.x,p.y,4.8,color,'c0');
+        ctx.fillStyle='#ecf4ff';ctx.beginPath();ctx.arc(p.x,p.y,1.1,0,tau);ctx.fill();
+      }
+      ctx.globalCompositeOperation='source-over';
+    }
+    if(reach>.94){
+      const offset=label==='N4'?.46:.5;
+      const p=point(offset);
+      endTitles.push({p,label,color,opacity});
+    }
+  }
+  for(const {p,label,color,opacity} of endTitles){
+    ctx.globalAlpha=opacity;ctx.font=(w<520?8:10)+'px monospace';ctx.textAlign='center';
+    const width=ctx.measureText(label).width+10;
+    ctx.fillStyle='#080d15';ctx.fillRect(p.x-width/2,p.y-8,width,14);
+    ctx.fillStyle=color;ctx.fillText(label,p.x,p.y+2);
+  }
+  const platform=(n,r,height,color)=>{
+    const corners=[[-r,-r],[r,-r],[r,r],[-r,r]];
+    const lower=corners.map(([x,z])=>project(n.x+x,1,n.z+z));
+    const upper=corners.map(([x,z])=>project(n.x+x,height,n.z+z));
+    [0,1,2,3].sort((a,b)=>lower[a].depth+lower[(a+1)%4].depth-lower[b].depth-lower[(b+1)%4].depth).slice(-2).forEach((i,index)=>{
+      const j=(i+1)%4;polygon([lower[i],lower[j],upper[j],upper[i]],index?'#102030':'#0a111c',color+'55');
+    });
+    polygon(upper,'#172534',color+'a0');
+    return corners;
+  };
+  const icon=(name,n,color,height)=>{
+    const p=(x,y,z)=>project(n.x+x,height+y,n.z+z);
+    const local=(seq,strokeColor=color,width=1.2)=>stroke(seq.map(v=>p(...v)),strokeColor,width);
+    if(name==='gNB'){
+      local([[-12,0,7],[0,42,0],[12,0,7]]);local([[0,42,0],[0,0,-10]]);
+      for(const y of [10,20,30])local([[-(42-y)/4,y,5],[(42-y)/4,y,5]]);
+      for(const side of [-1,1])for(const factor of [1,2]){
+        local([[side*factor*7,46,0],[side*factor*9,40,0],[side*factor*7,34,0]],color+'aa');
+      }
+    }else if(name==='UE'){
+      const outer=[[-9,0,3],[9,0,3],[9,31,3],[-9,31,3]];
+      polygon(outer.map(v=>p(...v)),'#102531',color);
+      local([[-6,6,3],[6,6,3],[6,26,3],[-6,26,3],[-6,6,3]],color+'88');
+      local([[-2,3,3],[2,3,3]]);
+    }else if(name==='DN'){
+      for(const [x,z,y] of [[-10,0,12],[5,-8,23],[12,9,12]]){
+        platform({x:n.x+x,z:n.z+z},5,height+y,color);
+      }
+    }else{
+      for(const y of [4,13,22]){
+        polygon([[-15,y,-10],[15,y,-10],[15,y,11],[-15,y,11]].map(v=>p(...v)),'#152433',color+'b0');
+        local([[-14,y-5,11],[15,y-5,11],[15,y,11]],color+'70');
+        local([[7,y-3,11],[11,y-3,11]],color,1.6);
+      }
+    }
+  };
+  const order=Object.entries(nodes).sort(([,a],[,b])=>project(a.x,0,a.z).depth-project(b.x,0,b.z).depth);
+  const labels=[];
+  for(const [name,n] of order){
+    const opacity=visibility(n);if(opacity<=0)continue;
+    const color=shade(n.color,red,affected(n)), ground=project(n.x,0,n.z), height=7+(name==='MSMF'?rogue*15:0);
+    ctx.globalAlpha=opacity;
+    glow(ground.x,ground.y,62*scale,color,'3b',.57);
+    stroke(ring(n,34),color+'78');stroke(ring(n,45),color+'25');
+    if(name==='UPF'&&active&&moving){
+      for(const phase of [0,.5]){
+        const t=(now/1150+phase)%1;
+        ctx.globalAlpha=opacity*(1-t)*.8;stroke(ring(n,36+t*54),red,1.4);
+      }
+      ctx.globalAlpha=opacity;
+    }
+    platform(n,22,height,color);icon(name,n,color,height);
+    const beam=project(n.x,height+49,n.z);
+    const gradient=ctx.createLinearGradient(ground.x,ground.y,beam.x,beam.y);
+    gradient.addColorStop(0,color+'55');gradient.addColorStop(1,color+'00');
+    stroke([ground,beam],gradient,2.5);
+    labels.push({name,n,color,opacity,p:project(n.x,height+(name==='gNB'?69:51),n.z)});
+  }
+  if(inIntro&&active){
+    const g=ctx.createRadialGradient(w*.5,h*.54,h*.15,w*.5,h*.54,Math.max(w,h)*.68);
+    g.addColorStop(0,'#ff6a4500');g.addColorStop(1,'#ff6a4545');
+    ctx.globalAlpha=ease((sec-9.6)/3);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  }
+  for(const {p,name,n,color,opacity} of labels){
+    const small=w<520;
+    const nameX=clamp(p.x,small?23:64,w-(small?23:64)), py=clamp(p.y,29,h-27);
+    ctx.globalAlpha=opacity;ctx.textAlign='center';ctx.font='600 '+(small?11:14)+'px monospace';
+    const width=ctx.measureText(name).width+16;
+    ctx.fillStyle='#080d15';ctx.fillRect(nameX-width/2,py-11,width,17);
+    ctx.fillStyle=color;ctx.fillText(name,nameX,py+1);
+    if(!small){ctx.font='10px monospace';ctx.fillStyle='#b1bdca';ctx.fillText(n.role,nameX,py+16);}
+  }
+  ctx.globalAlpha=1;
+
+}
+function startIntro(now){
+  if(motion.matches)return;
+  introStart=now;playing=false;dragYaw=0;videoReady=false;
+  window.scrollTo(0,0);setMapMode('city');
+  cinematic.style.opacity='0';
+  if(!introVideo.getAttribute('src'))introVideo.src='./city-intro-night.mp4';
+  introVideo.currentTime=0;
+  introVideo.play().then(()=>{if(introStart!==null)videoReady=true;}).catch(()=>{videoReady=false;});
+  document.body.classList.remove('assembled');
+  document.body.classList.add('intro-running');byId('scene').classList.add('canvas-intro');
+  byId('skip').focus({preventScroll:true});
+}
+function endIntro(now,flash){
+  if(introStart===null)return;
+  const viewport=byId('viewport'), initial=viewport.getBoundingClientRect();
+  introStart=null;introVideo.pause();videoReady=false;
+  document.body.classList.remove('intro-running');byId('scene').classList.remove('canvas-intro');
+  document.body.classList.add('assembled');
+  if(flash&&!motion.matches){
+    const box=viewport.getBoundingClientRect();
+    compactTransition={start:now};
+    viewport.animate([{transformOrigin:'top left',transform:'translate('+(-box.left)+'px,'+(-box.top)+'px) scale('+initial.width/box.width+','+initial.height/box.height+')',zIndex:4},{transformOrigin:'top left',transform:'none',zIndex:4}],{duration:580,easing:'cubic-bezier(.2,.8,.2,1)'});
+
+  }
+  if(capture){ time=Math.round(capture.dur*.16);playing=true;sync(true);byId('play').focus({preventScroll:true}); }
+  needsPaint=true;
+}
+function frame(now){
+  const delta=Math.min(.10,(now-lastFrame)/1000);lastFrame=now;
+  if(introStart!==null){
+    const sec=introTime(now);
+    updateIntroOverlay(sec);
+    if(sec>=sceneDuration)endIntro(now,true);
+  }
+  if(playing&&capture){
+    time=Math.min(capture.dur,time+delta*speed);
+    if(time>=capture.dur)playing=false;
+    sync();
+  }
+  const cityIsVisible=introStart!==null&&videoReady&&introTime(now)>.45&&introTime(now)<13.03;
+  if(!cityIsVisible&&(!motion.matches||needsPaint||playing)){renderNetwork(now);needsPaint=false;}
+  requestAnimationFrame(frame);
+}
+byId('skip').onclick=()=>endIntro(performance.now(),false);
+byId('replay').onclick=()=>startIntro(performance.now());
+byId('play').onclick=()=>{if(time>=capture.dur)time=0;playing=!playing;sync();needsPaint=true;};
+byId('reset').onclick=()=>{time=0;playing=false;feedSize=-1;byId('feed').scrollTop=0;sync(true);needsPaint=true;};
+function seek(value){time=Number(value);playing=false;sync();needsPaint=true;}
+byId('scrub').oninput=e=>seek(e.target.value);
+chart.onclick=e=>{
+  if(!capture)return;
+  const rect=chart.getBoundingClientRect();
+  seek(Math.round(clamp((e.clientX-rect.left-40)/(rect.width-53))*capture.dur));
+};
+document.querySelectorAll('[data-speed]').forEach(button=>button.onclick=()=>{
+  speed=Number(button.dataset.speed);
+  document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  sync();
+});
+byId('feed').onclick=e=>{
+  const row=e.target.closest('[data-index]');if(!row)return;
+  selected=Number(row.dataset.index);
+  showAlerts(feedSize);
+};
+canvas.onpointerdown=e=>{
+  if(introStart!==null||mapMode==='city')return;
+  pointer={id:e.pointerId,x:e.clientX};canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+  if(mapMode==='city'){canvas.classList.toggle('hotspot',Boolean(cityHit(e)));return;}
+  if(pointer?.id!==e.pointerId)return;
+  dragYaw=clamp(dragYaw+(e.clientX-pointer.x)*.004,-.68,.68);
+  pointer.x=e.clientX;needsPaint=true;
+};
+canvas.onlostpointercapture=()=>{pointer=null;};
+function selectCityNode(name){
+  citySelection=name;
+  const caption=byId('cityCaption');caption.hidden=!citySelection;
+  if(citySelection)caption.textContent=citySelection+' / '+nodes[citySelection].role;
+  needsPaint=true;
+}
+canvas.onclick=e=>{
+  if(mapMode==='city'&&introStart===null)selectCityNode(cityHit(e)??'');
+};
+canvas.onkeydown=e=>{
+  if(introStart!==null||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();
+  const step=e.key==='ArrowRight'?1:-1;
+  if(mapMode==='core'){dragYaw=clamp(dragYaw+step*.1,-.68,.68);needsPaint=true;return;}
+  if(!cityTargets.length)return;
+  const index=cityTargets.findIndex(([name])=>name===citySelection);
+  const next=index<0?(step>0?0:cityTargets.length-1):(index+step+cityTargets.length)%cityTargets.length;
+  selectCityNode(cityTargets[next][0]);
+};
+new ResizeObserver(()=>{drawChart();needsPaint=true;}).observe(chart);
+new ResizeObserver(()=>{needsPaint=true;}).observe(canvas);
+motion.addEventListener('change',()=>{
+  byId('replay').hidden=motion.matches;
+  if(motion.matches)endIntro(performance.now(),false);
+  needsPaint=true;
+});
+byId('replay').hidden=motion.matches;
+if(!motion.matches)startIntro(performance.now());
+requestAnimationFrame(frame);
+fetch('./data.json').then(response=>{
+  if(!response.ok)throw new Error('Capture request failed');
+  return response.json();
+}).then(data=>{
+  if(!(data.dur>0)||!data.series?.length||!data.alerts?.length)throw new Error('Invalid capture');
+  capture=data;
+  rateCeiling=Math.max(750,Math.ceil(Math.max(...capture.series.map(s=>Math.max(s.fwd,s.bwd)))/100)*100);
+  minutes=new Map(capture.series.map(sample=>[sample.t,sample]));
+  prefix=[];let cumulative=0;
+  for(let i=0;i<=Math.floor(capture.dur/60);i++){
+    cumulative+=minutes.get(i)?.flows??0;prefix.push(cumulative);
+  }
+  detections=new Map();
+  const totals={supervised:0,anomaly:0};
+  for(const a of capture.alerts){
+    const minute=Math.floor(a.t/60);
+    if(!detections.has(minute))detections.set(minute,new Set());
+    detections.get(minute).add(a.det);totals[a.det]++;
+  }
+  const first=capture.alerts[0], [hours,mins,secs]=first.clock.split(':').map(Number);
+  origin=hours*3600+mins*60+secs-first.t;
+  byId('detectorTotals').textContent=totals.supervised+' XGBOOST / '+totals.anomaly+' AUTOENCODER';
+  byId('scrub').max=capture.dur;
+  for(const id of ['scrub','play','reset'])byId(id).disabled=false;
+  if(introStart===null){time=Math.round(capture.dur*.16);playing=!motion.matches;}
+  sync(true);needsPaint=true;
+}).catch(()=>{
+  byId('status').textContent='Capture unavailable';byId('error').hidden=false;
+  byId('error').textContent='Could not load data.json. Serve both files from the same web folder.';
+  showBrief();
+});
+</script>
+</body>
+</html>

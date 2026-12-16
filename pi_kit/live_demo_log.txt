@@ -1,0 +1,35 @@
+[sensor] 18 features, anomaly threshold 0.06064, window 10.0s
+[sensor] listening on eth0 (filter: ip) -- Ctrl+C to stop
+
+  ALERT 19:25:49  supervised PFCP DoS attack      172.21.0.107:8805 -> 172.21.0.110:8805  conf 0.72
+[window] 1 flows scored in 10.3 ms (10.31 ms/flow) | packets 1 | alerts 1
+  ALERT 19:25:59  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 4.33
+  ALERT 19:25:59  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 0.90
+[window] 2 flows scored in 3.0 ms (1.49 ms/flow) | packets 347 | alerts 3
+  ALERT 19:26:09  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:26:09  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.32
+[window] 2 flows scored in 2.9 ms (1.46 ms/flow) | packets 5634 | alerts 5
+  ALERT 19:26:19  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:26:19  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 2.9 ms (1.45 ms/flow) | packets 10866 | alerts 7
+  ALERT 19:26:29  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:26:29  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 2.9 ms (1.44 ms/flow) | packets 16118 | alerts 9
+  ALERT 19:26:39  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:26:39  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 2.9 ms (1.46 ms/flow) | packets 21394 | alerts 11
+  ALERT 19:26:49  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:26:49  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 2.9 ms (1.46 ms/flow) | packets 26684 | alerts 13
+  ALERT 19:26:59  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:26:59  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 2.9 ms (1.47 ms/flow) | packets 32036 | alerts 15
+  ALERT 19:27:09  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:27:09  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 3.0 ms (1.50 ms/flow) | packets 37230 | alerts 17
+  ALERT 19:27:19  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:27:19  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 2.9 ms (1.46 ms/flow) | packets 42546 | alerts 19
+  ALERT 19:27:29  supervised PFCP DoS attack      172.21.0.110:8805 -> 172.21.0.120:8805  conf 1.00
+  ALERT 19:27:29  anomaly    Unknown anomaly      172.21.0.107:8805 -> 172.21.0.110:8805  conf 2.35
+[window] 2 flows scored in 3.0 ms (1.50 ms/flow) | packets 47678 | alerts 21

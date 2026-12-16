@@ -1,0 +1,11 @@
+                         precision    recall  f1-score   support
+
+           Deletion DoS      0.881     0.937     0.908       111
+      Establishment DoS      0.940     0.982     0.961       112
+Modification DoS (DROP)      0.787     0.759     0.773       112
+Modification DoS (DUPL)      0.783     0.811     0.796       111
+                 Normal      0.950     0.848     0.896       112
+
+               accuracy                          0.867       558
+              macro avg      0.868     0.867     0.867       558
+           weighted avg      0.868     0.867     0.867       558

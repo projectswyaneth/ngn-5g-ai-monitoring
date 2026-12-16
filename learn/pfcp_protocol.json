@@ -1,0 +1,67 @@
+{
+  "who_SMF": {
+    "Heartbeat Request": 2618,
+    "Heartbeat Response": 2618
+  },
+  "who_MSMF": {
+    "Heartbeat Request": 96236,
+    "Heartbeat Response": 96236,
+    "Session Establishment Request": 93615,
+    "Session Establishment Response": 93615
+  },
+  "Establishment": {
+    "total": 385022,
+    "rate_per_s": 26.74,
+    "mix": {
+      "Heartbeat Request": 98874,
+      "Heartbeat Response": 98874,
+      "Session Establishment Request": 93637,
+      "Session Establishment Response": 93637
+    }
+  },
+  "Deletion": {
+    "total": 177474,
+    "rate_per_s": 12.32,
+    "mix": {
+      "Session Deletion Request": 83087,
+      "Session Deletion Response": 83084,
+      "Heartbeat Request": 5646,
+      "Heartbeat Response": 5643,
+      "Session Modification Request": 4,
+      "Session Modification Response": 4
+    }
+  },
+  "Mod DROP": {
+    "total": 268724,
+    "rate_per_s": 18.66,
+    "mix": {
+      "Session Modification Request": 128728,
+      "Session Modification Response": 128727,
+      "Heartbeat Request": 5633,
+      "Heartbeat Response": 5632,
+      "Session Deletion Request": 1,
+      "Session Deletion Response": 1
+    }
+  },
+  "Mod DUPL": {
+    "total": 254407,
+    "rate_per_s": 17.67,
+    "mix": {
+      "Session Modification Request": 121917,
+      "Session Modification Response": 121917,
+      "Heartbeat Request": 5285,
+      "Heartbeat Response": 5284,
+      "Session Deletion Request": 1,
+      "Session Deletion Response": 1
+    }
+  },
+  "apply_action_DROP": {
+    "0x01": 2998,
+    "0x02": 1,
+    "0x0c": 1
+  },
+  "apply_action_DUPL": {
+    "0x12": 2999,
+    "0x02": 1
+  }
+}
